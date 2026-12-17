@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "beady_work",
+  "project_id": "042e5f38-4f84-432c-a1cc-3a8a10eeecd1"
+}
