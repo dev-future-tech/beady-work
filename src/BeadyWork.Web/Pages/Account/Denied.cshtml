@@ -1,0 +1,8 @@
+@page "/account/denied"
+@attribute [Microsoft.AspNetCore.Authorization.Authorize(Policy = Policies.SignedIn)]
+@{
+    ViewData["Title"] = "No access";
+}
+<h1>No access</h1>
+<p>You are signed in, but you have not been given access to this application.
+  Ask an administrator for access, then sign out and sign in again.</p>

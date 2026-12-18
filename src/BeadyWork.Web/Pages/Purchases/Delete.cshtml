@@ -1,0 +1,15 @@
+@page "/purchases/{id:guid}/delete"
+@model BeadyWork.Web.Pages.Purchases.DeleteModel
+@{
+    ViewData["Title"] = "Delete purchase";
+}
+<h1>Delete purchase?</h1>
+<p><strong>@Model.Purchase.ProductName</strong> from @Model.Purchase.StoreName,
+  @Money.Format(Model.Purchase.Amount, Model.Purchase.Currency), on @Model.Purchase.PurchasedDate.ToString("yyyy-MM-dd").</p>
+<form method="post" action="/purchases/@Model.Purchase.Id/delete">
+  @Html.AntiForgeryToken()
+  <div class="actions">
+    <button type="submit">Delete</button>
+    <a href="/?date=@Model.Purchase.PurchasedDate.ToString("yyyy-MM-dd")">Cancel</a>
+  </div>
+</form>

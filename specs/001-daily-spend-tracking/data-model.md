@@ -42,6 +42,7 @@ The date and time, read in `time_zone`, must not be in the future.
 | id | bigint | primary key |
 | object_key | text | |
 | attempts | int | |
+| next_attempt_at | timestamptz | retry backoff; an upload queues its own key one hour ahead until a record refers to it |
 | created_at | timestamptz | |
 
 ## data_protection_keys

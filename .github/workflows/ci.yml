@@ -1,0 +1,32 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - name: Build
+        run: dotnet build BeadyWork.sln
+      - name: Test
+        run: dotnet test BeadyWork.sln --no-build
+      - name: Vulnerable dependencies
+        # "dotnet list" reports but does not fail, so fail on high or critical ourselves.
+        run: |
+          dotnet list BeadyWork.sln package --vulnerable --include-transitive | tee packages.txt
+          ! grep -E '\b(High|Critical)\b' packages.txt
+      - name: Build image
+        run: docker build -t beadywork:ci .
+      - name: Scan image
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          anchore/grype:v0.121.1 beadywork:ci --fail-on high --only-fixed

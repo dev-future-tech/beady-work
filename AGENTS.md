@@ -126,3 +126,26 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Build & Test
+
+```bash
+dotnet build                 # warnings are errors
+dotnet test                  # needs a container engine (PostgreSQL, SeaweedFS, Keycloak containers)
+tilt up --port 10351         # run on minikube: app :8090, Keycloak :8091
+```
+
+## Architecture Overview
+
+One ASP.NET Core Razor Pages application (`src/BeadyWork.Web`) with `Domain`, `Data`, `Storage`, `Auth` and `Pages`
+folders. Keycloak (OIDC) signs users in, PostgreSQL holds records and data-protection keys, and S3-compatible
+storage holds photos. `dotnet BeadyWork.Web.dll migrate` applies migrations; the app never migrates at startup.
+Deployment is in `deploy/`; the rules are in `.specify/memory/constitution.md`.
+
+## Conventions & Patterns
+
+- Every query on user data filters by the owner's ID.
+- Money is `decimal`/`numeric`; a purchase's day is its stored local date.
+- Never log tokens, secrets or purchase details.
+- Take the current time from `TimeProvider`.
+- Delete stored objects through the `pending_object_deletions` queue.

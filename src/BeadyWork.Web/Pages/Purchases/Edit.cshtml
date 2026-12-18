@@ -1,0 +1,29 @@
+@page "/purchases/{id:guid}/edit"
+@model BeadyWork.Web.Pages.Purchases.EditModel
+@{
+    ViewData["Title"] = "Edit purchase";
+}
+<h1>Edit purchase</h1>
+@if (Model.NotSaved)
+{
+  <p class="notice">Your change was not saved because your session had ended. Please make it again.</p>
+}
+<form method="post" action="/purchases/@Model.Id/edit" enctype="multipart/form-data" novalidate>
+  @Html.AntiForgeryToken()
+  <p class="error">@Model.Error("")</p>
+  <input type="hidden" name="Version" value="@Model.Version">
+  <partial name="_PurchaseFields" model="Model" />
+
+  <label for="Photo">@(Model.HasPhoto ? "Replace photo" : "Add photo")</label>
+  <input type="file" id="Photo" name="Photo" accept="image/jpeg,image/png,image/heic" data-max-bytes="10485760">
+  <p class="error">@Model.Error("Photo")</p>
+  @if (Model.HasPhoto)
+  {
+    <p><a href="/purchases/@Model.Id/photo">View current photo</a></p>
+    <label><input type="checkbox" name="RemovePhoto" value="true">Remove photo</label>
+  }
+
+  <div class="actions">
+    <button type="submit">Save</button>
+  </div>
+</form>

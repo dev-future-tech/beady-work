@@ -1,0 +1,40 @@
+@page
+@model BeadyWork.Web.Pages.IndexModel
+@{
+    ViewData["Title"] = "Purchases";
+}
+<h1>Purchases on @Model.Day.ToString("yyyy-MM-dd")</h1>
+<form method="get" action="/" class="filters">
+  <div><label for="date">Day</label><input type="date" id="date" name="date" value="@Model.Day.ToString("yyyy-MM-dd")"></div>
+  <button type="submit" class="secondary">Show</button>
+</form>
+@if (Model.Purchases.Count == 0)
+{
+  <p>Nothing recorded for this day.</p>
+}
+else
+{
+  <table>
+    <thead><tr><th>Time</th><th>Product</th><th class="amount">Amount</th><th></th></tr></thead>
+    <tbody>
+      @foreach (var p in Model.Purchases)
+      {
+        <tr data-purchase="@p.Id">
+          <td>@p.PurchasedTime.ToString("HH:mm")</td>
+          <td><span data-product>@p.ProductName</span><br><small>@p.StoreName</small></td>
+          <td class="amount">@Money.Format(p.Amount, p.Currency)</td>
+          <td>
+            @if (p.Photo is not null)
+            {
+              <a href="/purchases/@p.Id/photo">Photo</a>
+            }
+            <a href="/purchases/@p.Id/edit">Edit</a>
+            <a href="/purchases/@p.Id/delete">Delete</a>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}
+<p>Total: <strong data-total>@Money.Format(Model.Purchases.Sum(p => p.Amount), Model.Currency)</strong></p>
+<p><a href="/purchases/new">Add purchase</a></p>

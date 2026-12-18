@@ -1,0 +1,20 @@
+@model PurchaseForm
+<label for="ProductName">Product name</label>
+<input type="text" id="ProductName" name="ProductName" value="@Model.ProductName" maxlength="200" autocomplete="off">
+<p class="error">@Model.Error("ProductName")</p>
+
+<label for="StoreName">Store</label>
+<input type="text" id="StoreName" name="StoreName" value="@Model.StoreName" maxlength="200" autocomplete="off">
+<p class="error">@Model.Error("StoreName")</p>
+
+<label for="Amount">Amount (@Model.Currency)</label>
+<input type="text" id="Amount" name="Amount" value="@Model.Amount" inputmode="decimal" autocomplete="off">
+<p class="error">@Model.Error("Amount")</p>
+
+<label for="Date">Date</label>
+<input type="date" id="Date" name="Date" value="@Model.Date">
+<p class="error">@Model.Error("Date")</p>
+
+<label for="Time">Time</label>
+<input type="time" id="Time" name="Time" value="@Model.Time">
+<p class="error">@Model.Error("Time")</p>

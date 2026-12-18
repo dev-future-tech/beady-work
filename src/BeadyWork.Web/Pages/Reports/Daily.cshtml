@@ -1,0 +1,37 @@
+@page "/reports/daily"
+@model BeadyWork.Web.Pages.Reports.DailyModel
+@{
+    ViewData["Title"] = "Daily report";
+}
+<h1>Daily spending</h1>
+<form method="get" action="/reports/daily" class="filters">
+  <div><label for="from">From</label><input type="date" id="from" name="from" value="@Model.From"></div>
+  <div><label for="to">To</label><input type="date" id="to" name="to" value="@Model.To"></div>
+  <button type="submit" class="secondary">Show</button>
+</form>
+@if (Model.Report is not { } report)
+{
+  <p class="notice">Choose a period of 1 to 366 days, with the start on or before the end.</p>
+}
+else
+{
+  <p>Period total: <strong data-total>@Money.Format(report.Total, Model.Currency)</strong></p>
+  @if (report.Days.All(d => d.Count == 0))
+  {
+    <p>No purchases in this period.</p>
+  }
+  <table>
+    <thead><tr><th>Day</th><th>Purchases</th><th class="amount">Total</th></tr></thead>
+    <tbody>
+      @foreach (var day in report.Days)
+      {
+        var date = day.Date.ToString("yyyy-MM-dd");
+        <tr data-day="@date">
+          <td><a href="/?date=@date">@date</a></td>
+          <td>@day.Count</td>
+          <td class="amount" data-day-total>@Money.Format(day.Total, Model.Currency)</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+}

@@ -60,18 +60,23 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+dotnet build                 # warnings are errors
+dotnet test                  # needs a container engine (PostgreSQL, SeaweedFS, Keycloak containers)
+tilt up --port 10351         # run on minikube: app :8090, Keycloak :8091
 ```
 
 ## Architecture Overview
 
-_Add a brief overview of your project architecture_
+One ASP.NET Core Razor Pages application (`src/BeadyWork.Web`) with `Domain`, `Data`, `Storage`, `Auth` and `Pages`
+folders. Keycloak (OIDC) signs users in, PostgreSQL holds records and data-protection keys, and S3-compatible
+storage holds photos. `dotnet BeadyWork.Web.dll migrate` applies migrations; the app never migrates at startup.
+Deployment is in `deploy/`; the rules are in `.specify/memory/constitution.md`.
 
 ## Conventions & Patterns
 
-_Add your project-specific conventions here_
+- Every query on user data filters by the owner's ID.
+- Money is `decimal`/`numeric`; a purchase's day is its stored local date.
+- Never log tokens, secrets or purchase details.
+- Take the current time from `TimeProvider`.
+- Delete stored objects through the `pending_object_deletions` queue.

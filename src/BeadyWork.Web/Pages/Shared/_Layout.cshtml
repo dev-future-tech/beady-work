@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@ViewData["Title"] - Beady Work</title>
+  <link rel="stylesheet" href="~/css/site.css">
+  <script src="~/js/timezone.js" defer></script>
+  <script src="~/js/photo.js" defer></script>
+</head>
+<body data-method="@Context.Request.Method">
+  <header>
+    <strong>Beady Work</strong>
+    @if (User.HasClaim("roles", Policies.Role))
+    {
+      <nav>
+        <a href="/">Today</a>
+        <a href="/purchases/new">Add purchase</a>
+        <a href="/reports/daily">Daily report</a>
+      </nav>
+    }
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+      <form method="post" action="/account/signout" class="signout">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="link">Sign out</button>
+      </form>
+    }
+  </header>
+  <main>
+    @RenderBody()
+  </main>
+</body>
+</html>

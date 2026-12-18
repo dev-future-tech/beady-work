@@ -1,0 +1,11 @@
+.git
+.beads
+specs
+tests
+**/bin
+**/obj
+**/.env
+**/*.secret.env
+**/*.pfx
+**/*.user
+**/TestResults

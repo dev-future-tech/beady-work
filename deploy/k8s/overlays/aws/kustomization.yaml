@@ -1,0 +1,35 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: beady
+resources:
+  - ../../base
+  - ../../../keycloak
+  - service-account.yaml
+  - ingress.yaml
+  - keycloak.yaml
+images:
+  - name: localhost/beadywork
+    newName: 000000000000.dkr.ecr.REGION.amazonaws.com/beadywork
+    newTag: REPLACE_WITH_RELEASE_TAG
+configMapGenerator:
+  - name: beady-web-config
+    literals:
+      - Oidc__Authority=https://auth.example.com/realms/beady
+      - Oidc__ClientId=beady-web
+      - ObjectStorage__Region=REGION
+      - ObjectStorage__Bucket=REPLACE_WITH_BUCKET
+      - App__DefaultCurrency=USD
+      - App__PublicUrl=https://beady.example.com
+patches:
+  - target: { kind: Deployment, name: beady-web }
+    patch: |
+      - op: add
+        path: /spec/template/spec/serviceAccountName
+        value: beady-web
+      # The IAM role needs the service account token.
+      - op: replace
+        path: /spec/template/spec/automountServiceAccountToken
+        value: true
+      - op: replace
+        path: /spec/replicas
+        value: 2

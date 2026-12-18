@@ -4,3 +4,12 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+.env
+deploy/**/*.secret.env
+*.pfx

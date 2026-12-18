@@ -21,8 +21,8 @@
 - **Alternatives**: Editing hosts files (manual and fragile).
 
 ## Local access
-- **Decision**: `kubectl port-forward`: app on `http://localhost:8080`, Keycloak on
-  `http://localhost:8081`.
+- **Decision**: Tilt port-forwards: app on `http://localhost:8090`, Keycloak on `http://localhost:8091`
+  (8080 and 8081 are used by another local project).
 - **Rationale**: No ingress controller or certificates to install on minikube. Cookies stay
   `Secure`, which Chrome and Firefox accept on localhost; Safari may not.
 - **Alternatives**: Local ingress with self-signed TLS (more setup).
@@ -78,3 +78,7 @@
 - **Decision**: A save without a session is not processed; after sign-in the user returns to the
   form with a "not saved" message.
 - **Rationale**: Meets the spec without holding unauthenticated input. Typed values are lost.
+
+## Building images for minikube
+- **Decision**: Tilt runs `deploy/scripts/build-image.sh`: build with Podman, then `minikube image load`.
+- **Rationale**: minikube runs CRI-O, so Tilt cannot build straight into it.

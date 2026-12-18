@@ -1,9 +1,7 @@
 # Quickstart: Validate Daily Spend Tracking
 
-These commands describe the intended layout and work once the tasks are implemented.
-
 ## Prerequisites
-.NET SDK 10, Docker, minikube, kubectl, and Chrome or Firefox.
+.NET SDK 10, Docker, minikube, Podman, Tilt, kubectl, and Chrome or Firefox.
 
 ## Test
 ```bash
@@ -13,21 +11,16 @@ dotnet list package --vulnerable --include-transitive
 
 ## Run on minikube
 ```bash
-minikube start
-minikube image build -t beadywork:local .
-# create local secrets as described in deploy/k8s/overlays/local/README.md
-kubectl apply -k deploy/k8s/overlays/local
-kubectl -n beady wait --for=condition=complete job/beady-migrate --timeout=180s
-kubectl -n beady rollout status deploy/beady-web
-kubectl -n beady port-forward svc/beady-web 8080:8080 &
-kubectl -n beady port-forward svc/keycloak 8081:8080 &
+tilt up --port 10351
 ```
-In Keycloak (`http://localhost:8081`), create two users with the `app-user` role and one without.
+The app is on `http://localhost:8090` and Keycloak on `http://localhost:8091`. Users `alice` and `bob` have access
+and `carol` does not; see [the local README](../../deploy/k8s/overlays/local/README.md) for the password and for
+running without Tilt.
 
 ## Scenarios
 | # | Do | Expect |
 |---|----|--------|
-| 1 | Open `http://localhost:8080` signed out | Keycloak sign-in; no data |
+| 1 | Open `http://localhost:8090` signed out | Keycloak sign-in; no data |
 | 2 | Sign in without the role | Access explanation |
 | 3 | Record a purchase with defaults | Listed under today |
 | 4 | "Save and add another" | Store, date and time carried over |

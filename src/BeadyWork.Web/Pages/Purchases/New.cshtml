@@ -1,0 +1,32 @@
+@page "/purchases/new"
+@model BeadyWork.Web.Pages.Purchases.NewModel
+@{
+    ViewData["Title"] = "Add purchase";
+}
+<h1>Add purchase</h1>
+@if (Model.NotSaved)
+{
+  <p class="notice">Your purchase was not saved because your session had ended. Please enter it again.</p>
+}
+@if (Model.Saved)
+{
+  <p class="notice">Saved. Add the next item from the same visit.</p>
+}
+<form method="post" action="/purchases/new" enctype="multipart/form-data" novalidate>
+  @Html.AntiForgeryToken()
+  <input type="hidden" name="SubmissionId" value="@Model.SubmissionId">
+  <partial name="_PurchaseFields" model="Model" />
+
+  <label for="Photo">Photo (optional)</label>
+  <input type="file" id="Photo" name="Photo" accept="image/jpeg,image/png,image/heic" data-max-bytes="10485760">
+  <p class="error">@Model.Error("Photo")</p>
+
+  <div class="actions">
+    <button type="submit" name="Action" value="save">Save</button>
+    <button type="submit" name="Action" value="another" class="secondary">Save and add another</button>
+    @if (Model.OfferSaveWithoutPhoto)
+    {
+      <button type="submit" name="Action" value="nophoto" class="secondary">Save without photo</button>
+    }
+  </div>
+</form>

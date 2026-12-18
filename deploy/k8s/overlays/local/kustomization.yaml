@@ -1,0 +1,34 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: beady
+resources:
+  - namespace.yaml
+  - ../../base
+  - ../../../keycloak
+  - postgres.yaml
+  - seaweedfs.yaml
+  - keycloak.yaml
+  - keycloak-users-job.yaml
+configMapGenerator:
+  - name: beady-web-config
+    literals:
+      - Oidc__Authority=http://localhost:8091/realms/beady
+      - Oidc__MetadataAddress=http://keycloak:8080/realms/beady/.well-known/openid-configuration
+      - Oidc__ClientId=beady-web
+      - Oidc__RequireHttpsMetadata=false
+      - ObjectStorage__ServiceUrl=http://seaweedfs:8333
+      - ObjectStorage__Region=us-east-1
+      - ObjectStorage__Bucket=beady-photos
+      - ObjectStorage__ForcePathStyle=true
+      - App__DefaultCurrency=USD
+      - App__PublicUrl=http://localhost:8090
+  - name: postgres-init
+    files:
+      - init.sql=postgres-init.sql
+secretGenerator:
+  - name: beady-web-secrets
+    envs:
+      - web.secret.env
+  - name: beady-infra-secrets
+    envs:
+      - infra.secret.env
